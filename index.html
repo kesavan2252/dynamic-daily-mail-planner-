@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Meal & Budget Planner</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --card-2: #243247;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .budget-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .budget-bar label { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+    .budget-input {
+      width: 96px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .budget-input:focus, input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    .pill-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      min-height: 34px;
+    }
+    .pill-btn:hover, .pill-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    /* Mobile section tabs */
+    .mobile-tabs {
+      display: none;
+      max-width: 1320px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+      gap: 8px;
+    }
+    .mobile-tab {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-align: center;
+    }
+    .mobile-tab.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .col-stack { display: flex; flex-direction: column; gap: 18px; }
+    .panel {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .sub { color: var(--muted); font-size: 0.82rem; margin-bottom: 12px; }
+
+    .search-box {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+    }
+
+    .ing-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .ing-row {
+      display: grid;
+      grid-template-columns: 1fr 74px 68px;
+      gap: 8px;
+      align-items: center;
+      background: var(--card-2);
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      border: 1px solid transparent;
+    }
+    .ing-row.owned { border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.08); }
+    .ing-name { font-weight: 600; display: block; }
+    .ing-cat { font-size: 0.72rem; color: var(--muted); }
+    .price-input {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-align: right;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .have-label {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .have-label input { width: 16px; height: 16px; accent-color: var(--green); }
+
+    .add-ing {
+      display: grid;
+      grid-template-columns: 1fr 74px auto;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    input[type="text"], input[type="number"] {
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    .btn {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #08101e;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.86rem;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+      min-height: 36px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { opacity: 0.93; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stat-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 1.45rem; font-weight: 800; margin-top: 4px; }
+
+    .recipes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .recipe-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .recipe-card:hover { transform: translateY(-2px); border-color: #475569; }
+    .recipe-card.fit { border-left: 4px solid var(--green); }
+    .recipe-card.over { border-left: 4px solid var(--red); opacity: 0.84; }
+    .recipe-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .recipe-title { font-weight: 700; font-size: 0.98rem; }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.fit { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .badge.over { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .ing-tags { font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+    .recipe-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .cost { font-size: 1.15rem; font-weight: 800; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 520px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    .del-btn { background: transparent; border: none; color: var(--red); cursor: pointer; font-size: 0.95rem; padding: 4px 8px; }
+
+    .filter-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 940px) {
+      main { grid-template-columns: 1fr; padding: 14px; }
+      .mobile-tabs { display: flex; }
+      .tab-section { display: none; }
+      .tab-section.active { display: flex; }
+      .stats { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+      .stat { padding: 10px; }
+      .stat-val { font-size: 1.15rem; }
+    }
+    @media (max-width: 480px) {
+      header { padding: 12px 14px; }
+      header h1 { font-size: 1.1rem; }
+      .stats { grid-template-columns: 1fr; }
+      .recipes-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>🍲 Daily Meal & Budget Planner</h1>
+      <div class="budget-bar">
+        <label for="budgetInput">Budget (₹):</label>
+        <input id="budgetInput" class="budget-input" type="number" min="0" value="150" />
+        <button class="pill-btn" onclick="setBudget(100)">₹100</button>
+        <button class="pill-btn" onclick="setBudget(150)">₹150</button>
+        <button class="pill-btn" onclick="setBudget(180)">₹180</button>
+        <button class="pill-btn" onclick="setBudget(200)">₹200</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-tabs">
+    <button class="mobile-tab active" onclick="switchMobileTab('dishes', this)">🍛 Dishes & Log</button>
+    <button class="mobile-tab" onclick="switchMobileTab('prices', this)">🥬 Prices & API</button>
+  </div>
+
+  <main>
+    <!-- Left Column: Prices & API -->
+    <div id="tab-prices" class="col-stack tab-section">
+      <section class="panel">
+        <h2>
+          <span>🥬 Vegetables & Masala Prices</span>
+          <button class="pill-btn" onclick="resetDefaults()">Reset</button>
+        </h2>
+        <div class="sub">Adjust today's prices (₹). Check <b>Have</b> if already in your kitchen (₹0 today).</div>
+        <input id="ingSearch" class="search-box" type="text" placeholder="Search ingredient (e.g. Tomato, Dal)..." oninput="renderIngredients()" />
+        <div id="ingList" class="ing-list"></div>
+
+        <div class="add-ing">
+          <input id="newIngName" type="text" placeholder="New item (e.g. Paneer)" />
+          <input id="newIngPrice" type="number" min="0" placeholder="₹" />
+          <button class="btn" onclick="addIngredient()">Add</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2><span>🌐 Live Market API & Sheet Sync</span></h2>
+        <div class="sub">Fetch wholesale mandi rates from <b>data.gov.in</b> (₹/quintal ÷ 100) or sync meals to your Google Sheet.</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <input id="apiKeyInput" type="text" placeholder="data.gov.in API key" />
+          <div style="display:flex; gap:8px;">
+            <input id="stateInput" type="text" value="Tamil Nadu" placeholder="State (e.g. Tamil Nadu)" style="flex:1;" />
+            <button class="btn" onclick="fetchMarketPrices()">Fetch Rates</button>
+          </div>
+          <div id="apiStatus" class="sub" style="margin:0;"></div>
+          <input id="sheetUrlInput" type="text" placeholder="Google Apps Script Web App URL (optional)" onchange="saveSettings()" />
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Dishes & Daily Tracker -->
+    <div id="tab-dishes" class="col-stack tab-section active">
+      <section class="panel">
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-label">Daily Budget</div>
+            <div id="statBudget" class="stat-val">₹150</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Spent Today</div>
+            <div id="statSpent" class="stat-val">₹0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Remaining</div>
+            <div id="statRemaining" class="stat-val" style="color:var(--green)">₹150</div>
+          </div>
+        </div>
+
+        <h2>
+          <span>🍛 What You Can Make Today</span>
+          <span id="fitCount" class="sub" style="margin:0;"></span>
+        </h2>
+
+        <div class="filter-row">
+          <button id="f-all" class="pill-btn active" onclick="setFilter('all')">All Dishes</button>
+          <button id="f-fit" class="pill-btn" onclick="setFilter('fit')">Within Budget</button>
+          <button id="f-remaining" class="pill-btn" onclick="setFilter('remaining')">Fits Remaining</button>
+        </div>
+
+        <div id="recipesGrid" class="recipes-grid"></div>
+
+        <div style="border-top:1px solid var(--border); padding-top:14px; margin-top:6px;">
+          <h2 style="margin-bottom:8px;"><span>➕ Add Your Own Dish</span></h2>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input id="newDishName" type="text" placeholder="Dish name (e.g. Lemon Rice)" style="flex:1; min-width:180px;" />
+              <button class="btn" onclick="addCustomDish()">Add Dish</button>
+            </div>
+            <div id="dishIngChecks" style="display:flex; flex-wrap:wrap; gap:8px; font-size:0.8rem;"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>
+          <span>📒 Daily Expense Tracker</span>
+          <div style="display:flex; gap:8px;">
+            <button class="pill-btn" onclick="copyTracker()">Copy</button>
+            <button class="pill-btn" onclick="clearToday()">Clear Today</button>
+          </div>
+        </h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Dish / Item</th>
+                <th>Ingredients Used</th>
+                <th>Cost</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="trackerBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const DEFAULT_INGREDIENTS = [
+      { id: "toor_dal", name: "Toor Dal (100g)", cat: "Dal & Grains", price: 20, have: false },
+      { id: "rice", name: "Rice (daily portion)", cat: "Dal & Grains", price: 25, have: false },
+      { id: "tomato", name: "Tomato (250g)", cat: "Vegetables", price: 15, have: false },
+      { id: "onion", name: "Onion (250g)", cat: "Vegetables", price: 15, have: false },
+      { id: "potato", name: "Potato (250g)", cat: "Vegetables", price: 15, have: false },
+      { id: "carrot_beans", name: "Carrot & Beans", cat: "Vegetables", price: 25, have: false },
+      { id: "drumstick", name: "Drumstick", cat: "Vegetables", price: 20, have: false },
+      { id: "brinjal", name: "Brinjal (250g)", cat: "Vegetables", price: 20, have: false },
+      { id: "spinach", name: "Keerai / Spinach", cat: "Vegetables", price: 20, have: false },
+      { id: "sambar_powder", name: "Sambar Powder", cat: "Masala", price: 15, have: false },
+      { id: "rasam_powder", name: "Rasam Powder", cat: "Masala", price: 10, have: false },
+      { id: "basic_spices", name: "Turmeric / Chilli / Mustard", cat: "Masala", price: 15, have: false },
+      { id: "oil", name: "Cooking Oil (portion)", cat: "Pantry", price: 15, have: false },
+      { id: "curd", name: "Curd (1 cup)", cat: "Dairy", price: 20, have: false },
+      { id: "eggs", name: "Eggs (3 pcs)", cat: "Protein", price: 24, have: false }
+    ];
+
+    const DEFAULT_RECIPES = [
+      { id: "tomato_rice", name: "Tomato Rice", items: ["rice", "tomato", "onion", "basic_spices", "oil"] },
+      { id: "sambar_rice", name: "Sambar + Rice", items: ["toor_dal", "rice", "tomato", "onion", "drumstick", "sambar_powder", "basic_spices", "oil"] },
+      { id: "dal_rice", name: "Dal Fry + Rice", items: ["toor_dal", "rice", "tomato", "onion", "basic_spices", "oil"] },
+      { id: "rasam_potato", name: "Tomato Rasam + Potato Fry + Rice", items: ["rice", "tomato", "potato", "rasam_powder", "basic_spices", "oil"] },
+      { id: "veg_sambar", name: "Mixed Veg Sambar + Rice", items: ["toor_dal", "rice", "tomato", "onion", "carrot_beans", "sambar_powder", "oil"] },
+      { id: "keerai_kootu", name: "Keerai Kootu + Rice", items: ["toor_dal", "rice", "spinach", "onion", "basic_spices", "oil"] },
+      { id: "brinjal_curry", name: "Brinjal Masala + Rice", items: ["rice", "brinjal", "tomato", "onion", "basic_spices", "oil"] },
+      { id: "curd_rice_potato", name: "Curd Rice + Potato Fry", items: ["rice", "curd", "potato", "basic_spices", "oil"] },
+      { id: "egg_curry", name: "Egg Masala + Rice", items: ["rice", "eggs", "tomato", "onion", "basic_spices", "oil"] }
+    ];
+
+    let state = JSON.parse(localStorage.getItem("meal_budget_state") || "null") || {
+      budget: 150,
+      filter: "all",
+      apiKey: "",
+      stateFilter: "Tamil Nadu",
+      sheetUrl: "",
+      ingredients: structuredClone(DEFAULT_INGREDIENTS),
+      recipes: structuredClone(DEFAULT_RECIPES),
+      logs: []
+    };
+    if (!state.recipes) state.recipes = structuredClone(DEFAULT_RECIPES);
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function switchMobileTab(tab, btn) {
+      document.querySelectorAll(".tab-section").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".mobile-tab").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function save() {
+      localStorage.setItem("meal_budget_state", JSON.stringify(state));
+    }
+
+    function setBudget(val) {
+      state.budget = Number(val) || 0;
+      document.getElementById("budgetInput").value = state.budget;
+      save();
+      renderRecipes();
+    }
+
+    function setFilter(f) {
+      state.filter = f;
+      document.querySelectorAll(".filter-row .pill-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("f-" + f)?.classList.add("active");
+      save();
+      renderRecipes();
+    }
+
+    function resetDefaults() {
+      state.ingredients = structuredClone(DEFAULT_INGREDIENTS);
+      save();
+      render();
+      showToast("Reset to default prices");
+    }
+
+    function addIngredient() {
+      const nameEl = document.getElementById("newIngName");
+      const priceEl = document.getElementById("newIngPrice");
+      const name = nameEl.value.trim();
+      const price = Number(priceEl.value) || 0;
+      if (!name) return;
+      state.ingredients.push({ id: "custom_" + Date.now(), name, cat: "Custom", price, have: false });
+      nameEl.value = "";
+      priceEl.value = "";
+      save();
+      render();
+      showToast(`Added ${name}`);
+    }
+
+    function updatePrice(id, val) {
+      const item = state.ingredients.find(i => i.id === id);
+      if (item) {
+        item.price = Math.max(0, Number(val) || 0);
+        save();
+        renderRecipes();
+      }
+    }
+
+    function toggleHave(id, checked) {
+      const item = state.ingredients.find(i => i.id === id);
+      if (item) {
+        item.have = checked;
+        save();
+        renderIngredients();
+        renderRecipes();
+      }
+    }
+
+    function saveSettings() {
+      state.apiKey = document.getElementById("apiKeyInput").value.trim();
+      state.stateFilter = document.getElementById("stateInput").value.trim();
+      state.sheetUrl = document.getElementById("sheetUrlInput").value.trim();
+      save();
+    }
+
+    async function fetchMarketPrices() {
+      saveSettings();
+      const statusEl = document.getElementById("apiStatus");
+      if (!state.apiKey) {
+        statusEl.textContent = "Enter your free data.gov.in API key first.";
+        return;
+      }
+      statusEl.textContent = "Fetching mandi prices...";
+      try {
+        const st = encodeURIComponent(state.stateFilter || "Tamil Nadu");
+        const url = `https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070?api-key=${encodeURIComponent(state.apiKey)}&format=json&limit=200&filters[state.keyword]=${st}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const records = data.records || [];
+        let updated = 0;
+        for (const ing of state.ingredients) {
+          const base = ing.name.split(" ")[0].toLowerCase();
+          const match = records.find(r => (r.commodity || "").toLowerCase().includes(base));
+          if (match && match.modal_price) {
+            ing.price = Math.max(5, Math.round((Number(match.modal_price) / 100) * 0.25));
+            updated++;
+          }
+        }
+        save();
+        render();
+        statusEl.textContent = updated ? `Updated ${updated} item(s) from ${records.length} mandi records.` : "Connected, no matching items found for that state.";
+      } catch (err) {
+        statusEl.textContent = "Fetch failed—check API key or network.";
+      }
+    }
+
+    function addCustomDish() {
+      const name = document.getElementById("newDishName").value.trim();
+      const checked = [...document.querySelectorAll(".dish-ing-cb:checked")].map(cb => cb.value);
+      if (!name || !checked.length) {
+        showToast("Enter a dish name and pick ingredients");
+        return;
+      }
+      state.recipes.push({ id: "dish_" + Date.now(), name, items: checked, custom: true });
+      document.getElementById("newDishName").value = "";
+      document.querySelectorAll(".dish-ing-cb").forEach(cb => cb.checked = false);
+      save();
+      renderRecipes();
+      showToast(`Added ${name}`);
+    }
+
+    function calcRecipeCost(recipe) {
+      let cost = 0;
+      const used = [];
+      for (const id of recipe.items) {
+        const ing = state.ingredients.find(i => i.id === id);
+        if (!ing) continue;
+        used.push(ing.have ? `${ing.name} (have)` : `${ing.name} ₹${ing.price}`);
+        if (!ing.have) cost += ing.price;
+      }
+      return { cost, used };
+    }
+
+    function logMeal(recipeId) {
+      const recipe = state.recipes.find(r => r.id === recipeId);
+      if (!recipe) return;
+      const { cost, used } = calcRecipeCost(recipe);
+      const today = new Date().toISOString().slice(0, 10);
+      const entry = { id: Date.now(), date: today, name: recipe.name, used: used.join(", "), cost };
+      state.logs.unshift(entry);
+      save();
+      render();
+      showToast(`Logged ${recipe.name} (₹${cost})`);
+      if (state.sheetUrl) {
+        fetch(state.sheetUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(entry)
+        }).catch(() => {});
+      }
+    }
+
+    function deleteLog(id) {
+      state.logs = state.logs.filter(l => l.id !== id);
+      save();
+      render();
+    }
+
+    function clearToday() {
+      const today = new Date().toISOString().slice(0, 10);
+      state.logs = state.logs.filter(l => l.date !== today);
+      save();
+      render();
+      showToast("Cleared today's log");
+    }
+
+    function copyTracker() {
+      const today = new Date().toISOString().slice(0, 10);
+      const todayLogs = state.logs.filter(l => l.date === today);
+      const text = todayLogs.map(l => `${l.date}\t${l.name}\t${l.cost}`).join("\n") || "No meals logged today.";
+      navigator.clipboard.writeText(text);
+      showToast("Copied today's log!");
+    }
+
+    function renderIngredients() {
+      const q = (document.getElementById("ingSearch")?.value || "").toLowerCase();
+      const el = document.getElementById("ingList");
+      el.innerHTML = state.ingredients
+        .filter(i => !q || i.name.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q))
+        .map(ing => `
+          <div class="ing-row ${ing.have ? "owned" : ""}">
+            <div>
+              <span class="ing-name">${ing.name}</span>
+              <span class="ing-cat">${ing.cat}</span>
+            </div>
+            <input class="price-input" type="number" min="0" value="${ing.price}"
+              onchange="updatePrice('${ing.id}', this.value)" />
+            <label class="have-label">
+              <input type="checkbox" ${ing.have ? "checked" : ""}
+                onchange="toggleHave('${ing.id}', this.checked)" />
+              Have
+            </label>
+          </div>
+        `).join("");
+    }
+
+    function renderStats() {
+      const today = new Date().toISOString().slice(0, 10);
+      const spent = state.logs.filter(l => l.date === today).reduce((s, l) => s + l.cost, 0);
+      const rem = state.budget - spent;
+      document.getElementById("statBudget").textContent = `₹${state.budget}`;
+      document.getElementById("statSpent").textContent = `₹${spent}`;
+      const remEl = document.getElementById("statRemaining");
+      remEl.textContent = `₹${rem}`;
+      remEl.style.color = rem >= 0 ? "var(--green)" : "var(--red)";
+      return rem;
+    }
+
+    function renderRecipes() {
+      const rem = renderStats();
+      const evaluated = state.recipes.map(r => {
+        const { cost, used } = calcRecipeCost(r);
+        return { ...r, cost, used };
+      }).sort((a, b) => a.cost - b.cost);
+
+      const fitTotal = evaluated.filter(r => r.cost <= state.budget).length;
+      document.getElementById("fitCount").textContent = `${fitTotal} of ${evaluated.length} fit ₹${state.budget}`;
+
+      const filtered = evaluated.filter(r => {
+        if (state.filter === "fit") return r.cost <= state.budget;
+        if (state.filter === "remaining") return r.cost <= rem;
+        return true;
+      });
+
+      document.getElementById("recipesGrid").innerHTML = filtered.map(r => {
+        const ok = r.cost <= state.budget;
+        const diff = r.cost - state.budget;
+        return `
+          <div class="recipe-card ${ok ? "fit" : "over"}">
+            <div>
+              <div class="recipe-top">
+                <div class="recipe-title">${r.name}</div>
+                <span class="badge ${ok ? "fit" : "over"}">${ok ? "Fits Budget" : `+₹${diff} over`}</span>
+              </div>
+              <div class="ing-tags" style="margin-top:6px;">${r.used.join(" · ")}</div>
+            </div>
+            <div class="recipe-foot">
+              <div class="cost">₹${r.cost}</div>
+              <button class="btn" onclick="logMeal('${r.id}')">Log Meal</button>
+            </div>
+          </div>
+        `;
+      }).join("") || `<div class="sub">No dishes fit this filter—check "Have" on items you already own!</div>`;
+    }
+
+    function renderDishChecks() {
+      document.getElementById("dishIngChecks").innerHTML = state.ingredients.map(i => `
+        <label style="display:flex; align-items:center; gap:5px; background:var(--card-2); padding:5px 9px; border-radius:8px; cursor:pointer;">
+          <input type="checkbox" class="dish-ing-cb" value="${i.id}" style="accent-color:var(--accent);" />
+          ${i.name}
+        </label>
+      `).join("");
+    }
+
+    function renderTracker() {
+      const tbody = document.getElementById("trackerBody");
+      tbody.innerHTML = state.logs.map(l => `
+        <tr>
+          <td>${l.date}</td>
+          <td><b>${l.name}</b></td>
+          <td style="color:var(--muted); font-size:0.8rem;">${l.used}</td>
+          <td><b>₹${l.cost}</b></td>
+          <td><button class="del-btn" onclick="deleteLog(${l.id})">✕</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No meals logged yet. Tap <b>Log Meal</b> on any dish above!</td></tr>`;
+    }
+
+    function render() {
+      document.getElementById("budgetInput").value = state.budget;
+      document.getElementById("apiKeyInput").value = state.apiKey || "";
+      document.getElementById("stateInput").value = state.stateFilter || "Tamil Nadu";
+      document.getElementById("sheetUrlInput").value = state.sheetUrl || "";
+      renderIngredients();
+      renderDishChecks();
+      renderRecipes();
+      renderTracker();
+    }
+
+    document.getElementById("budgetInput").addEventListener("input", e => {
+      state.budget = Math.max(0, Number(e.target.value) || 0);
+      save();
+      renderRecipes();
+    });
+
+    render();
+  </script>
+</body>
+</html>
