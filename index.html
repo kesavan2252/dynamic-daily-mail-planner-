@@ -123,8 +123,9 @@
       cursor: pointer;
       font-size: 0.82rem;
       font-weight: 600;
-      transition: all 0.15s ease;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
     }
+    .pill-btn:active { transform: scale(0.95); }
     .pill-btn:hover, .pill-btn.active {
       border-color: var(--accent);
       color: var(--accent);
@@ -139,10 +140,10 @@
       font-weight: 700;
       cursor: pointer;
       font-size: 0.85rem;
-      transition: transform 0.1s ease, opacity 0.15s ease;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, opacity 0.18s ease;
     }
-    .btn:active { transform: scale(0.97); }
-    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: scale(0.96); }
+    .btn:hover { opacity: 0.94; box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25); }
 
     .mobile-tabs {
       display: none;
@@ -339,14 +340,17 @@
       position: fixed;
       inset: 0;
       background: rgba(2, 6, 23, 0.75);
-      backdrop-filter: blur(4px);
-      display: none;
+      backdrop-filter: blur(6px);
+      display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
     }
-    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
     .modal {
       width: 100%;
       max-width: 480px;
@@ -355,7 +359,12 @@
       border-radius: 16px;
       padding: 20px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      transform: translateY(14px) scale(0.98);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 90vh;
+      overflow-y: auto;
     }
+    .modal-backdrop.open .modal { transform: translateY(0) scale(1); }
     .modal h3 { margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; }
 
     .toast {
