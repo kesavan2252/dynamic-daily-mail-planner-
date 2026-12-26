@@ -6,7 +6,7 @@
   <title>Daily Meal & Budget Planner</title>
   <style>
     :root {
-      --bg: #0b1120;
+      --bg: #0f172a;
       --surface: #111827;
       --card: #1e293b;
       --card-2: #243247;
@@ -14,17 +14,17 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-2: #818cf8;
+      --accent-2: #6366f1;
       --green: #22c55e;
       --amber: #f59e0b;
       --red: #ef4444;
-      --radius: 14px;
+      --radius: 16px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
+      background: linear-gradient(160deg, #0b1120 0%, #111c33 55%, #0f172a 100%);
       color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
@@ -32,11 +32,11 @@
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(11, 17, 32, 0.88);
-      backdrop-filter: blur(12px);
+      z-index: 30;
+      background: rgba(11, 17, 32, 0.9);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
+      padding: 12px 20px;
     }
     .header-inner {
       max-width: 1320px;
@@ -47,37 +47,29 @@
       justify-content: space-between;
       gap: 12px;
     }
-    header h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .budget-pill {
       display: flex;
       align-items: center;
-      gap: 10px;
-    }
-    .budget-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .budget-bar label { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
-    .budget-input {
-      width: 96px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      gap: 6px;
       background: var(--card);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .budget-pill span { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .budget-input {
+      width: 72px;
+      border: none;
+      background: transparent;
       color: var(--text);
       font-size: 1rem;
-      font-weight: 700;
+      font-weight: 800;
       text-align: center;
     }
-    .budget-input:focus, input:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
-    }
+    .budget-input:focus { outline: none; }
     .pill-btn {
       padding: 7px 13px;
       border-radius: 999px;
@@ -88,36 +80,46 @@
       font-size: 0.82rem;
       font-weight: 600;
       transition: all 0.15s ease;
-      min-height: 34px;
     }
     .pill-btn:hover, .pill-btn.active {
       border-color: var(--accent);
       color: var(--accent);
       background: rgba(56, 189, 248, 0.12);
     }
+    .btn {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #08101e;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { opacity: 0.92; }
 
-    /* Mobile section tabs */
     .mobile-tabs {
       display: none;
       max-width: 1320px;
       margin: 12px auto 0;
-      padding: 0 16px;
+      padding: 0 14px;
       gap: 8px;
     }
     .mobile-tab {
       flex: 1;
       padding: 10px;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--muted);
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       cursor: pointer;
-      text-align: center;
     }
     .mobile-tab.active {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
+      background: rgba(56, 189, 248, 0.15);
       border-color: var(--accent);
       color: var(--text);
     }
@@ -127,17 +129,17 @@
       margin: 0 auto;
       padding: 20px;
       display: grid;
-      grid-template-columns: 380px 1fr;
+      grid-template-columns: 370px 1fr;
       gap: 20px;
       align-items: start;
     }
     .col-stack { display: flex; flex-direction: column; gap: 18px; }
     .panel {
-      background: rgba(30, 41, 59, 0.85);
+      background: rgba(30, 41, 59, 0.82);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
     }
     .panel h2 {
       margin: 0 0 10px;
@@ -150,49 +152,59 @@
     }
     .sub { color: var(--muted); font-size: 0.82rem; margin-bottom: 12px; }
 
-    .search-box {
-      width: 100%;
-      padding: 9px 12px;
+    .search-box, input[type="text"], input[type="number"] {
+      padding: 9px 11px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
       font-size: 0.88rem;
-      margin-bottom: 10px;
     }
+    .search-box { width: 100%; margin-bottom: 10px; }
+
+    .cat-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .cat-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cat-pill.active { border-color: var(--accent); color: var(--accent); background: rgba(56, 189, 248, 0.12); }
 
     .ing-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 460px;
+      max-height: 440px;
       overflow-y: auto;
       padding-right: 4px;
     }
     .ing-row {
       display: grid;
-      grid-template-columns: 1fr 74px 68px;
+      grid-template-columns: 1fr 70px 64px;
       gap: 8px;
       align-items: center;
       background: var(--card-2);
       padding: 9px 11px;
       border-radius: 10px;
-      font-size: 0.88rem;
       border: 1px solid transparent;
     }
-    .ing-row.owned { border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.08); }
-    .ing-name { font-weight: 600; display: block; }
+    .ing-row.owned { border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.08); }
+    .ing-name { font-weight: 600; font-size: 0.88rem; display: block; }
     .ing-cat { font-size: 0.72rem; color: var(--muted); }
     .price-input {
       width: 100%;
-      padding: 6px 8px;
+      padding: 6px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
       text-align: right;
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-weight: 700;
     }
     .have-label {
       display: flex;
@@ -202,40 +214,17 @@
       font-size: 0.78rem;
       color: var(--muted);
       cursor: pointer;
-      user-select: none;
     }
     .have-label input { width: 16px; height: 16px; accent-color: var(--green); }
 
     .add-ing {
       display: grid;
-      grid-template-columns: 1fr 74px auto;
+      grid-template-columns: 1fr 70px auto;
       gap: 8px;
       margin-top: 12px;
       padding-top: 12px;
       border-top: 1px solid var(--border);
     }
-    input[type="text"], input[type="number"] {
-      padding: 9px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.88rem;
-    }
-    .btn {
-      padding: 9px 15px;
-      border-radius: 10px;
-      border: none;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #08101e;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.86rem;
-      transition: transform 0.1s ease, opacity 0.15s ease;
-      min-height: 36px;
-    }
-    .btn:active { transform: scale(0.97); }
-    .btn:hover { opacity: 0.93; }
 
     .stats {
       display: grid;
@@ -249,20 +238,19 @@
       border-radius: 12px;
       padding: 14px;
     }
-    .stat-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .stat-val { font-size: 1.45rem; font-weight: 800; margin-top: 4px; }
+    .stat-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 1.45rem; font-weight: 800; margin-top: 3px; }
 
     .recipes-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
     }
     .recipe-card {
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: 14px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -270,10 +258,10 @@
       transition: transform 0.15s ease, border-color 0.15s ease;
     }
     .recipe-card:hover { transform: translateY(-2px); border-color: #475569; }
-    .recipe-card.fit { border-left: 4px solid var(--green); }
-    .recipe-card.over { border-left: 4px solid var(--red); opacity: 0.84; }
-    .recipe-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .recipe-title { font-weight: 700; font-size: 0.98rem; }
+    .recipe-card.fit { border-top: 3px solid var(--green); }
+    .recipe-card.over { border-top: 3px solid var(--red); opacity: 0.85; }
+    .recipe-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .recipe-title { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 6px; }
     .badge {
       font-size: 0.72rem;
       font-weight: 700;
@@ -283,17 +271,48 @@
     }
     .badge.fit { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
     .badge.over { background: rgba(239, 68, 68, 0.18); color: #f87171; }
-    .ing-tags { font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
-    .recipe-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .cost { font-size: 1.15rem; font-weight: 800; }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+    .ing-chip {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .ing-chip.owned { color: #4ade80; border-color: rgba(34, 197, 94, 0.4); }
+    .recipe-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 4px; }
+    .cost { font-size: 1.2rem; font-weight: 800; }
 
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 520px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 480px; }
     th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
-    .del-btn { background: transparent; border: none; color: var(--red); cursor: pointer; font-size: 0.95rem; padding: 4px 8px; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; }
+    .del-btn { background: transparent; border: none; color: var(--red); cursor: pointer; font-size: 0.95rem; }
 
-    .filter-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.75);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .modal h3 { margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; }
 
     .toast {
       position: fixed;
@@ -306,12 +325,11 @@
       border-radius: 10px;
       font-size: 0.86rem;
       font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
       opacity: 0;
       transform: translateY(10px);
       pointer-events: none;
       transition: all 0.2s ease;
-      z-index: 50;
+      z-index: 70;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
@@ -320,13 +338,11 @@
       .mobile-tabs { display: flex; }
       .tab-section { display: none; }
       .tab-section.active { display: flex; }
-      .stats { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+      .stats { gap: 8px; }
       .stat { padding: 10px; }
       .stat-val { font-size: 1.15rem; }
     }
-    @media (max-width: 480px) {
-      header { padding: 12px 14px; }
-      header h1 { font-size: 1.1rem; }
+    @media (max-width: 520px) {
       .stats { grid-template-columns: 1fr; }
       .recipes-grid { grid-template-columns: 1fr; }
     }
@@ -335,58 +351,54 @@
 <body>
   <header>
     <div class="header-inner">
-      <h1>🍲 Daily Meal & Budget Planner</h1>
-      <div class="budget-bar">
-        <label for="budgetInput">Budget (₹):</label>
-        <input id="budgetInput" class="budget-input" type="number" min="0" value="150" />
-        <button class="pill-btn" onclick="setBudget(100)">₹100</button>
+      <div class="brand">
+        <span>🍲</span>
+        <h1>Daily Meal & Budget Planner</h1>
+      </div>
+      <div class="header-actions">
+        <div class="budget-pill">
+          <span>Budget ₹</span>
+          <input id="budgetInput" class="budget-input" type="number" min="0" value="150" />
+        </div>
         <button class="pill-btn" onclick="setBudget(150)">₹150</button>
         <button class="pill-btn" onclick="setBudget(180)">₹180</button>
-        <button class="pill-btn" onclick="setBudget(200)">₹200</button>
+        <button class="btn" onclick="openModal('dishModal')">+ New Dish</button>
+        <button class="pill-btn" onclick="openModal('apiModal')">⚙️ API & Sync</button>
       </div>
     </div>
   </header>
 
   <div class="mobile-tabs">
     <button class="mobile-tab active" onclick="switchMobileTab('dishes', this)">🍛 Dishes & Log</button>
-    <button class="mobile-tab" onclick="switchMobileTab('prices', this)">🥬 Prices & API</button>
+    <button class="mobile-tab" onclick="switchMobileTab('prices', this)">🥬 Kitchen & Prices</button>
   </div>
 
   <main>
-    <!-- Left Column: Prices & API -->
+    <!-- Left: Kitchen & Prices -->
     <div id="tab-prices" class="col-stack tab-section">
       <section class="panel">
         <h2>
-          <span>🥬 Vegetables & Masala Prices</span>
-          <button class="pill-btn" onclick="resetDefaults()">Reset</button>
+          <span>🥬 Today's Prices</span>
+          <div style="display:flex; gap:6px;">
+            <button class="pill-btn" onclick="markPantryOwned()">Have Spices/Oil</button>
+            <button class="pill-btn" onclick="resetDefaults()">Reset</button>
+          </div>
         </h2>
-        <div class="sub">Adjust today's prices (₹). Check <b>Have</b> if already in your kitchen (₹0 today).</div>
-        <input id="ingSearch" class="search-box" type="text" placeholder="Search ingredient (e.g. Tomato, Dal)..." oninput="renderIngredients()" />
+        <div class="sub">Edit prices or check <b>Have</b> for items already at home (₹0 today).</div>
+
+        <input id="ingSearch" class="search-box" type="text" placeholder="Search vegetables, dal, masala..." oninput="renderIngredients()" />
+        <div id="catPills" class="cat-pills"></div>
         <div id="ingList" class="ing-list"></div>
 
         <div class="add-ing">
-          <input id="newIngName" type="text" placeholder="New item (e.g. Paneer)" />
+          <input id="newIngName" type="text" placeholder="Add item (e.g. Paneer)" />
           <input id="newIngPrice" type="number" min="0" placeholder="₹" />
           <button class="btn" onclick="addIngredient()">Add</button>
         </div>
       </section>
-
-      <section class="panel">
-        <h2><span>🌐 Live Market API & Sheet Sync</span></h2>
-        <div class="sub">Fetch wholesale mandi rates from <b>data.gov.in</b> (₹/quintal ÷ 100) or sync meals to your Google Sheet.</div>
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <input id="apiKeyInput" type="text" placeholder="data.gov.in API key" />
-          <div style="display:flex; gap:8px;">
-            <input id="stateInput" type="text" value="Tamil Nadu" placeholder="State (e.g. Tamil Nadu)" style="flex:1;" />
-            <button class="btn" onclick="fetchMarketPrices()">Fetch Rates</button>
-          </div>
-          <div id="apiStatus" class="sub" style="margin:0;"></div>
-          <input id="sheetUrlInput" type="text" placeholder="Google Apps Script Web App URL (optional)" onchange="saveSettings()" />
-        </div>
-      </section>
     </div>
 
-    <!-- Right Column: Dishes & Daily Tracker -->
+    <!-- Right: Dishes & Daily Log -->
     <div id="tab-dishes" class="col-stack tab-section active">
       <section class="panel">
         <div class="stats">
@@ -405,36 +417,25 @@
         </div>
 
         <h2>
-          <span>🍛 What You Can Make Today</span>
+          <span>🍛 What You Can Cook Today</span>
           <span id="fitCount" class="sub" style="margin:0;"></span>
         </h2>
 
-        <div class="filter-row">
+        <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
           <button id="f-all" class="pill-btn active" onclick="setFilter('all')">All Dishes</button>
           <button id="f-fit" class="pill-btn" onclick="setFilter('fit')">Within Budget</button>
           <button id="f-remaining" class="pill-btn" onclick="setFilter('remaining')">Fits Remaining</button>
         </div>
 
         <div id="recipesGrid" class="recipes-grid"></div>
-
-        <div style="border-top:1px solid var(--border); padding-top:14px; margin-top:6px;">
-          <h2 style="margin-bottom:8px;"><span>➕ Add Your Own Dish</span></h2>
-          <div style="display:flex; flex-direction:column; gap:10px;">
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <input id="newDishName" type="text" placeholder="Dish name (e.g. Lemon Rice)" style="flex:1; min-width:180px;" />
-              <button class="btn" onclick="addCustomDish()">Add Dish</button>
-            </div>
-            <div id="dishIngChecks" style="display:flex; flex-wrap:wrap; gap:8px; font-size:0.8rem;"></div>
-          </div>
-        </div>
       </section>
 
       <section class="panel">
         <h2>
-          <span>📒 Daily Expense Tracker</span>
+          <span>📒 Today's Meal Log</span>
           <div style="display:flex; gap:8px;">
             <button class="pill-btn" onclick="copyTracker()">Copy</button>
-            <button class="pill-btn" onclick="clearToday()">Clear Today</button>
+            <button class="pill-btn" onclick="clearToday()">Clear</button>
           </div>
         </h2>
         <div class="table-wrap">
@@ -442,8 +443,8 @@
             <thead>
               <tr>
                 <th>Date</th>
-                <th>Dish / Item</th>
-                <th>Ingredients Used</th>
+                <th>Dish</th>
+                <th>Items Bought</th>
                 <th>Cost</th>
                 <th></th>
               </tr>
@@ -455,12 +456,46 @@
     </div>
   </main>
 
+  <!-- Add Dish Modal -->
+  <div id="dishModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('dishModal')">
+    <div class="modal">
+      <h3>
+        <span>➕ Add Custom Dish</span>
+        <button class="pill-btn" onclick="closeModal('dishModal')">✕</button>
+      </h3>
+      <div class="sub">Pick the ingredients needed—its cost will calculate dynamically from today's prices.</div>
+      <input id="newDishName" type="text" placeholder="Dish name (e.g. Lemon Rice)" style="width:100%; margin-bottom:12px;" />
+      <div id="dishIngChecks" style="display:flex; flex-wrap:wrap; gap:8px; max-height:240px; overflow-y:auto; margin-bottom:14px;"></div>
+      <button class="btn" style="width:100%;" onclick="addCustomDish()">Save Dish</button>
+    </div>
+  </div>
+
+  <!-- API & Sync Modal -->
+  <div id="apiModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('apiModal')">
+    <div class="modal">
+      <h3>
+        <span>🌐 Live Market API & Sheet Sync</span>
+        <button class="pill-btn" onclick="closeModal('apiModal')">✕</button>
+      </h3>
+      <div class="sub">Fetch wholesale mandi rates from <b>data.gov.in</b> (₹/quintal ÷ 100) or sync logged meals to your Google Sheet.</div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <input id="apiKeyInput" type="text" placeholder="data.gov.in API key" />
+        <div style="display:flex; gap:8px;">
+          <input id="stateInput" type="text" value="Tamil Nadu" placeholder="State (e.g. Tamil Nadu)" style="flex:1;" />
+          <button class="btn" onclick="fetchMarketPrices()">Fetch Rates</button>
+        </div>
+        <div id="apiStatus" class="sub" style="margin:0;"></div>
+        <input id="sheetUrlInput" type="text" placeholder="Google Apps Script Web App URL (optional)" onchange="saveSettings()" />
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
     const DEFAULT_INGREDIENTS = [
       { id: "toor_dal", name: "Toor Dal (100g)", cat: "Dal & Grains", price: 20, have: false },
-      { id: "rice", name: "Rice (daily portion)", cat: "Dal & Grains", price: 25, have: false },
+      { id: "rice", name: "Rice (portion)", cat: "Dal & Grains", price: 25, have: false },
       { id: "tomato", name: "Tomato (250g)", cat: "Vegetables", price: 15, have: false },
       { id: "onion", name: "Onion (250g)", cat: "Vegetables", price: 15, have: false },
       { id: "potato", name: "Potato (250g)", cat: "Vegetables", price: 15, have: false },
@@ -471,26 +506,27 @@
       { id: "sambar_powder", name: "Sambar Powder", cat: "Masala", price: 15, have: false },
       { id: "rasam_powder", name: "Rasam Powder", cat: "Masala", price: 10, have: false },
       { id: "basic_spices", name: "Turmeric / Chilli / Mustard", cat: "Masala", price: 15, have: false },
-      { id: "oil", name: "Cooking Oil (portion)", cat: "Pantry", price: 15, have: false },
-      { id: "curd", name: "Curd (1 cup)", cat: "Dairy", price: 20, have: false },
-      { id: "eggs", name: "Eggs (3 pcs)", cat: "Protein", price: 24, have: false }
+      { id: "oil", name: "Cooking Oil", cat: "Pantry", price: 15, have: false },
+      { id: "curd", name: "Curd (1 cup)", cat: "Pantry", price: 20, have: false },
+      { id: "eggs", name: "Eggs (3 pcs)", cat: "Pantry", price: 24, have: false }
     ];
 
     const DEFAULT_RECIPES = [
-      { id: "tomato_rice", name: "Tomato Rice", items: ["rice", "tomato", "onion", "basic_spices", "oil"] },
-      { id: "sambar_rice", name: "Sambar + Rice", items: ["toor_dal", "rice", "tomato", "onion", "drumstick", "sambar_powder", "basic_spices", "oil"] },
-      { id: "dal_rice", name: "Dal Fry + Rice", items: ["toor_dal", "rice", "tomato", "onion", "basic_spices", "oil"] },
-      { id: "rasam_potato", name: "Tomato Rasam + Potato Fry + Rice", items: ["rice", "tomato", "potato", "rasam_powder", "basic_spices", "oil"] },
-      { id: "veg_sambar", name: "Mixed Veg Sambar + Rice", items: ["toor_dal", "rice", "tomato", "onion", "carrot_beans", "sambar_powder", "oil"] },
-      { id: "keerai_kootu", name: "Keerai Kootu + Rice", items: ["toor_dal", "rice", "spinach", "onion", "basic_spices", "oil"] },
-      { id: "brinjal_curry", name: "Brinjal Masala + Rice", items: ["rice", "brinjal", "tomato", "onion", "basic_spices", "oil"] },
-      { id: "curd_rice_potato", name: "Curd Rice + Potato Fry", items: ["rice", "curd", "potato", "basic_spices", "oil"] },
-      { id: "egg_curry", name: "Egg Masala + Rice", items: ["rice", "eggs", "tomato", "onion", "basic_spices", "oil"] }
+      { id: "tomato_rice", icon: "🍅", name: "Tomato Rice", items: ["rice", "tomato", "onion", "basic_spices", "oil"] },
+      { id: "sambar_rice", icon: "🥣", name: "Sambar + Rice", items: ["toor_dal", "rice", "tomato", "onion", "drumstick", "sambar_powder", "basic_spices", "oil"] },
+      { id: "dal_rice", icon: "🍛", name: "Dal Fry + Rice", items: ["toor_dal", "rice", "tomato", "onion", "basic_spices", "oil"] },
+      { id: "rasam_potato", icon: "🥔", name: "Rasam + Potato Fry", items: ["rice", "tomato", "potato", "rasam_powder", "basic_spices", "oil"] },
+      { id: "veg_sambar", icon: "🥕", name: "Veg Sambar + Rice", items: ["toor_dal", "rice", "tomato", "onion", "carrot_beans", "sambar_powder", "oil"] },
+      { id: "keerai_kootu", icon: "🥬", name: "Keerai Kootu + Rice", items: ["toor_dal", "rice", "spinach", "onion", "basic_spices", "oil"] },
+      { id: "brinjal_curry", icon: "🍆", name: "Brinjal Masala + Rice", items: ["rice", "brinjal", "tomato", "onion", "basic_spices", "oil"] },
+      { id: "curd_rice_potato", icon: "🍚", name: "Curd Rice + Potato Fry", items: ["rice", "curd", "potato", "basic_spices", "oil"] },
+      { id: "egg_curry", icon: "🥚", name: "Egg Masala + Rice", items: ["rice", "eggs", "tomato", "onion", "basic_spices", "oil"] }
     ];
 
-    let state = JSON.parse(localStorage.getItem("meal_budget_state") || "null") || {
+    let state = JSON.parse(localStorage.getItem("meal_budget_v2") || "null") || {
       budget: 150,
       filter: "all",
+      cat: "All",
       apiKey: "",
       stateFilter: "Tamil Nadu",
       sheetUrl: "",
@@ -498,7 +534,8 @@
       recipes: structuredClone(DEFAULT_RECIPES),
       logs: []
     };
-    if (!state.recipes) state.recipes = structuredClone(DEFAULT_RECIPES);
+
+    function save() { localStorage.setItem("meal_budget_v2", JSON.stringify(state)); }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -507,15 +544,14 @@
       setTimeout(() => t.classList.remove("show"), 2200);
     }
 
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
     function switchMobileTab(tab, btn) {
       document.querySelectorAll(".tab-section").forEach(el => el.classList.remove("active"));
       document.querySelectorAll(".mobile-tab").forEach(el => el.classList.remove("active"));
       document.getElementById("tab-" + tab).classList.add("active");
       btn.classList.add("active");
-    }
-
-    function save() {
-      localStorage.setItem("meal_budget_state", JSON.stringify(state));
     }
 
     function setBudget(val) {
@@ -527,17 +563,33 @@
 
     function setFilter(f) {
       state.filter = f;
-      document.querySelectorAll(".filter-row .pill-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("#f-all, #f-fit, #f-remaining").forEach(b => b.classList.remove("active"));
       document.getElementById("f-" + f)?.classList.add("active");
       save();
       renderRecipes();
+    }
+
+    function setCat(c) {
+      state.cat = c;
+      save();
+      renderCatPills();
+      renderIngredients();
+    }
+
+    function markPantryOwned() {
+      for (const i of state.ingredients) {
+        if (i.cat === "Masala" || i.id === "oil") i.have = true;
+      }
+      save();
+      render();
+      showToast("Marked basic masala & oil as Have (₹0)");
     }
 
     function resetDefaults() {
       state.ingredients = structuredClone(DEFAULT_INGREDIENTS);
       save();
       render();
-      showToast("Reset to default prices");
+      showToast("Prices reset");
     }
 
     function addIngredient() {
@@ -583,10 +635,7 @@
     async function fetchMarketPrices() {
       saveSettings();
       const statusEl = document.getElementById("apiStatus");
-      if (!state.apiKey) {
-        statusEl.textContent = "Enter your free data.gov.in API key first.";
-        return;
-      }
+      if (!state.apiKey) { statusEl.textContent = "Enter your free data.gov.in API key first."; return; }
       statusEl.textContent = "Fetching mandi prices...";
       try {
         const st = encodeURIComponent(state.stateFilter || "Tamil Nadu");
@@ -605,8 +654,8 @@
         }
         save();
         render();
-        statusEl.textContent = updated ? `Updated ${updated} item(s) from ${records.length} mandi records.` : "Connected, no matching items found for that state.";
-      } catch (err) {
+        statusEl.textContent = updated ? `Updated ${updated} item(s) from ${records.length} records.` : "Connected, no matching items found.";
+      } catch {
         statusEl.textContent = "Fetch failed—check API key or network.";
       }
     }
@@ -614,13 +663,11 @@
     function addCustomDish() {
       const name = document.getElementById("newDishName").value.trim();
       const checked = [...document.querySelectorAll(".dish-ing-cb:checked")].map(cb => cb.value);
-      if (!name || !checked.length) {
-        showToast("Enter a dish name and pick ingredients");
-        return;
-      }
-      state.recipes.push({ id: "dish_" + Date.now(), name, items: checked, custom: true });
+      if (!name || !checked.length) { showToast("Enter a dish name & pick ingredients"); return; }
+      state.recipes.push({ id: "dish_" + Date.now(), icon: "🍽️", name, items: checked });
       document.getElementById("newDishName").value = "";
       document.querySelectorAll(".dish-ing-cb").forEach(cb => cb.checked = false);
+      closeModal("dishModal");
       save();
       renderRecipes();
       showToast(`Added ${name}`);
@@ -628,22 +675,26 @@
 
     function calcRecipeCost(recipe) {
       let cost = 0;
-      const used = [];
+      const chips = [];
+      const bought = [];
       for (const id of recipe.items) {
         const ing = state.ingredients.find(i => i.id === id);
         if (!ing) continue;
-        used.push(ing.have ? `${ing.name} (have)` : `${ing.name} ₹${ing.price}`);
-        if (!ing.have) cost += ing.price;
+        chips.push({ label: ing.have ? `${ing.name.split(" (")[0]} ✓` : `${ing.name.split(" (")[0]} ₹${ing.price}`, owned: ing.have });
+        if (!ing.have) {
+          cost += ing.price;
+          bought.push(`${ing.name.split(" (")[0]} ₹${ing.price}`);
+        }
       }
-      return { cost, used };
+      return { cost, chips, bought };
     }
 
     function logMeal(recipeId) {
       const recipe = state.recipes.find(r => r.id === recipeId);
       if (!recipe) return;
-      const { cost, used } = calcRecipeCost(recipe);
+      const { cost, bought } = calcRecipeCost(recipe);
       const today = new Date().toISOString().slice(0, 10);
-      const entry = { id: Date.now(), date: today, name: recipe.name, used: used.join(", "), cost };
+      const entry = { id: Date.now(), date: today, name: recipe.name, used: bought.join(", ") || "All from home", cost };
       state.logs.unshift(entry);
       save();
       render();
@@ -658,12 +709,7 @@
       }
     }
 
-    function deleteLog(id) {
-      state.logs = state.logs.filter(l => l.id !== id);
-      save();
-      render();
-    }
-
+    function deleteLog(id) { state.logs = state.logs.filter(l => l.id !== id); save(); render(); }
     function clearToday() {
       const today = new Date().toISOString().slice(0, 10);
       state.logs = state.logs.filter(l => l.date !== today);
@@ -671,20 +717,24 @@
       render();
       showToast("Cleared today's log");
     }
-
     function copyTracker() {
       const today = new Date().toISOString().slice(0, 10);
-      const todayLogs = state.logs.filter(l => l.date === today);
-      const text = todayLogs.map(l => `${l.date}\t${l.name}\t${l.cost}`).join("\n") || "No meals logged today.";
+      const text = state.logs.filter(l => l.date === today).map(l => `${l.date}\t${l.name}\t${l.cost}`).join("\n") || "No meals logged today.";
       navigator.clipboard.writeText(text);
       showToast("Copied today's log!");
     }
 
+    function renderCatPills() {
+      const cats = ["All", ...new Set(state.ingredients.map(i => i.cat))];
+      document.getElementById("catPills").innerHTML = cats.map(c =>
+        `<button class="cat-pill ${state.cat === c ? "active" : ""}" onclick="setCat('${c}')">${c}</button>`
+      ).join("");
+    }
+
     function renderIngredients() {
       const q = (document.getElementById("ingSearch")?.value || "").toLowerCase();
-      const el = document.getElementById("ingList");
-      el.innerHTML = state.ingredients
-        .filter(i => !q || i.name.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q))
+      document.getElementById("ingList").innerHTML = state.ingredients
+        .filter(i => (state.cat === "All" || i.cat === state.cat) && (!q || i.name.toLowerCase().includes(q)))
         .map(ing => `
           <div class="ing-row ${ing.have ? "owned" : ""}">
             <div>
@@ -716,11 +766,7 @@
 
     function renderRecipes() {
       const rem = renderStats();
-      const evaluated = state.recipes.map(r => {
-        const { cost, used } = calcRecipeCost(r);
-        return { ...r, cost, used };
-      }).sort((a, b) => a.cost - b.cost);
-
+      const evaluated = state.recipes.map(r => ({ ...r, ...calcRecipeCost(r) })).sort((a, b) => a.cost - b.cost);
       const fitTotal = evaluated.filter(r => r.cost <= state.budget).length;
       document.getElementById("fitCount").textContent = `${fitTotal} of ${evaluated.length} fit ₹${state.budget}`;
 
@@ -736,11 +782,13 @@
         return `
           <div class="recipe-card ${ok ? "fit" : "over"}">
             <div>
-              <div class="recipe-top">
-                <div class="recipe-title">${r.name}</div>
+              <div class="recipe-head">
+                <div class="recipe-title"><span>${r.icon || "🍽️"}</span>${r.name}</div>
                 <span class="badge ${ok ? "fit" : "over"}">${ok ? "Fits Budget" : `+₹${diff} over`}</span>
               </div>
-              <div class="ing-tags" style="margin-top:6px;">${r.used.join(" · ")}</div>
+              <div class="chip-wrap" style="margin-top:10px;">
+                ${r.chips.map(c => `<span class="ing-chip ${c.owned ? "owned" : ""}">${c.label}</span>`).join("")}
+              </div>
             </div>
             <div class="recipe-foot">
               <div class="cost">₹${r.cost}</div>
@@ -748,12 +796,12 @@
             </div>
           </div>
         `;
-      }).join("") || `<div class="sub">No dishes fit this filter—check "Have" on items you already own!</div>`;
+      }).join("") || `<div class="sub">No dishes fit this filter—tap <b>Have Spices/Oil</b> or raise your budget!</div>`;
     }
 
     function renderDishChecks() {
       document.getElementById("dishIngChecks").innerHTML = state.ingredients.map(i => `
-        <label style="display:flex; align-items:center; gap:5px; background:var(--card-2); padding:5px 9px; border-radius:8px; cursor:pointer;">
+        <label style="display:flex; align-items:center; gap:5px; background:var(--card-2); padding:6px 10px; border-radius:8px; cursor:pointer; font-size:0.8rem;">
           <input type="checkbox" class="dish-ing-cb" value="${i.id}" style="accent-color:var(--accent);" />
           ${i.name}
         </label>
@@ -761,8 +809,7 @@
     }
 
     function renderTracker() {
-      const tbody = document.getElementById("trackerBody");
-      tbody.innerHTML = state.logs.map(l => `
+      document.getElementById("trackerBody").innerHTML = state.logs.map(l => `
         <tr>
           <td>${l.date}</td>
           <td><b>${l.name}</b></td>
@@ -778,6 +825,7 @@
       document.getElementById("apiKeyInput").value = state.apiKey || "";
       document.getElementById("stateInput").value = state.stateFilter || "Tamil Nadu";
       document.getElementById("sheetUrlInput").value = state.sheetUrl || "";
+      renderCatPills();
       renderIngredients();
       renderDishChecks();
       renderRecipes();
