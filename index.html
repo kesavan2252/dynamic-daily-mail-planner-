@@ -548,27 +548,41 @@
       { id: "drumstick", name: "Drumstick", cat: "Vegetables", price: 20, have: false },
       { id: "brinjal", name: "Brinjal (250g)", cat: "Vegetables", price: 20, have: false },
       { id: "spinach", name: "Keerai / Spinach", cat: "Vegetables", price: 20, have: false },
+      { id: "okra", name: "Ladies Finger (Bhindi)", cat: "Vegetables", price: 20, have: false },
+      { id: "cabbage", name: "Cabbage (250g)", cat: "Vegetables", price: 15, have: false },
       { id: "sambar_powder", name: "Sambar Powder", cat: "Masala", price: 15, have: false },
       { id: "rasam_powder", name: "Rasam Powder", cat: "Masala", price: 10, have: false },
       { id: "basic_spices", name: "Turmeric / Chilli / Mustard", cat: "Masala", price: 15, have: false },
+      { id: "lemon", name: "Lemon (2 pcs)", cat: "Vegetables", price: 10, have: false },
+      { id: "coconut", name: "Coconut (half)", cat: "Pantry", price: 18, have: false },
+      { id: "tamarind", name: "Tamarind (Puli)", cat: "Masala", price: 10, have: false },
+      { id: "urad_dal", name: "Urad Dal", cat: "Dal & Grains", price: 15, have: false },
+      { id: "rava", name: "Rava / Semolina", cat: "Dal & Grains", price: 18, have: false },
       { id: "oil", name: "Cooking Oil", cat: "Pantry", price: 15, have: false },
       { id: "curd", name: "Curd (1 cup)", cat: "Pantry", price: 20, have: false },
       { id: "eggs", name: "Eggs (3 pcs)", cat: "Pantry", price: 24, have: false }
     ];
 
     const DEFAULT_RECIPES = [
+      { id: "lemon_rice", icon: "🍋", name: "Lemon Rice", items: ["rice", "lemon", "basic_spices", "oil"] },
       { id: "tomato_rice", icon: "🍅", name: "Tomato Rice", items: ["rice", "tomato", "onion", "basic_spices", "oil"] },
-      { id: "sambar_rice", icon: "🥣", name: "Sambar + Rice", items: ["toor_dal", "rice", "tomato", "onion", "drumstick", "sambar_powder", "basic_spices", "oil"] },
-      { id: "dal_rice", icon: "🍛", name: "Dal Fry + Rice", items: ["toor_dal", "rice", "tomato", "onion", "basic_spices", "oil"] },
-      { id: "rasam_potato", icon: "🥔", name: "Rasam + Potato Fry", items: ["rice", "tomato", "potato", "rasam_powder", "basic_spices", "oil"] },
-      { id: "veg_sambar", icon: "🥕", name: "Veg Sambar + Rice", items: ["toor_dal", "rice", "tomato", "onion", "carrot_beans", "sambar_powder", "oil"] },
+      { id: "curd_rice", icon: "🥛", name: "Curd Rice", items: ["rice", "curd", "basic_spices", "oil"] },
+      { id: "coconut_rice", icon: "🥥", name: "Coconut Rice", items: ["rice", "coconut", "urad_dal", "basic_spices", "oil"] },
+      { id: "tamarind_rice", icon: "🍛", name: "Puliyodarai (Tamarind Rice)", items: ["rice", "tamarind", "basic_spices", "oil"] },
+      { id: "rava_upma", icon: "🥣", name: "Rava Upma / Kichadi", items: ["rava", "onion", "tomato", "basic_spices", "oil"] },
+      { id: "dal_rice", icon: "🍲", name: "Dal Fry + Rice", items: ["toor_dal", "rice", "tomato", "onion", "basic_spices", "oil"] },
+      { id: "rasam_potato", icon: "🥔", name: "Rasam + Potato Fry + Rice", items: ["rice", "tomato", "potato", "rasam_powder", "basic_spices", "oil"] },
       { id: "keerai_kootu", icon: "🥬", name: "Keerai Kootu + Rice", items: ["toor_dal", "rice", "spinach", "onion", "basic_spices", "oil"] },
+      { id: "okra_poriyal", icon: "🫑", name: "Bhindi Poriyal + Rice", items: ["rice", "okra", "onion", "coconut", "basic_spices", "oil"] },
+      { id: "cabbage_poriyal", icon: "🥗", name: "Cabbage Poriyal + Dal Rice", items: ["rice", "toor_dal", "cabbage", "coconut", "basic_spices", "oil"] },
       { id: "brinjal_curry", icon: "🍆", name: "Brinjal Masala + Rice", items: ["rice", "brinjal", "tomato", "onion", "basic_spices", "oil"] },
+      { id: "sambar_rice", icon: "🥣", name: "Drumstick Sambar + Rice", items: ["toor_dal", "rice", "tomato", "onion", "drumstick", "sambar_powder", "basic_spices", "oil"] },
+      { id: "veg_sambar", icon: "🥕", name: "Mixed Veg Sambar + Rice", items: ["toor_dal", "rice", "tomato", "onion", "carrot_beans", "sambar_powder", "oil"] },
       { id: "curd_rice_potato", icon: "🍚", name: "Curd Rice + Potato Fry", items: ["rice", "curd", "potato", "basic_spices", "oil"] },
       { id: "egg_curry", icon: "🥚", name: "Egg Masala + Rice", items: ["rice", "eggs", "tomato", "onion", "basic_spices", "oil"] }
     ];
 
-    let state = JSON.parse(localStorage.getItem("meal_budget_v2") || "null") || {
+    let state = JSON.parse(localStorage.getItem("meal_budget_v3") || "null") || {
       budget: 150,
       filter: "all",
       cat: "All",
@@ -603,7 +617,7 @@
       showToast(`Theme: ${THEMES.find(x => x.id === state.theme).label}`);
     }
 
-    function save() { localStorage.setItem("meal_budget_v2", JSON.stringify(state)); }
+    function save() { localStorage.setItem("meal_budget_v3", JSON.stringify(state)); }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -666,12 +680,17 @@
       const name = nameEl.value.trim();
       const price = Number(priceEl.value) || 0;
       if (!name) return;
-      state.ingredients.push({ id: "custom_" + Date.now(), name, cat: "Custom", price, have: false });
+      const newId = "custom_" + Date.now();
+      state.ingredients.push({ id: newId, name, cat: "Custom", price, have: false });
+      state.recipes.push(
+        { id: "auto_poriyal_" + newId, icon: "✨", name: `${name} Poriyal + Rice`, items: ["rice", newId, "onion", "basic_spices", "oil"] },
+        { id: "auto_masala_" + newId, icon: "🍛", name: `${name} Masala + Rice`, items: ["rice", newId, "tomato", "onion", "basic_spices", "oil"] }
+      );
       nameEl.value = "";
       priceEl.value = "";
       save();
       render();
-      showToast(`Added ${name}`);
+      showToast(`Added ${name} + 2 auto-generated dishes!`);
     }
 
     function updatePrice(id, val) {
