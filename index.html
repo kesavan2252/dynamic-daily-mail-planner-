@@ -515,6 +515,19 @@
     </div>
   </div>
 
+  <!-- Edit Dish Modal (per-dish ingredients & custom cost overrides) -->
+  <div id="editDishModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('editDishModal')">
+    <div class="modal">
+      <h3>
+        <span id="editDishTitle">✏️ Edit Dish</span>
+        <button class="pill-btn" onclick="closeModal('editDishModal')">✕</button>
+      </h3>
+      <div class="sub">Toggle ingredients or set a custom ₹ amount for this dish (leave blank to use the global price).</div>
+      <div id="editDishRows" style="display:flex; flex-direction:column; gap:8px; max-height:300px; overflow-y:auto; margin-bottom:14px;"></div>
+      <button class="btn" style="width:100%;" onclick="saveDishEdits()">Save Changes</button>
+    </div>
+  </div>
+
   <!-- API & Sync Modal -->
   <div id="apiModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('apiModal')">
     <div class="modal">
@@ -590,10 +603,13 @@
       apiKey: "",
       stateFilter: "Tamil Nadu",
       sheetUrl: "",
+      lastFetchedAt: 0,
       ingredients: structuredClone(DEFAULT_INGREDIENTS),
       recipes: structuredClone(DEFAULT_RECIPES),
       logs: []
     };
+    let editingDishId = null;
+    const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
 
     const THEMES = [
       { id: "dark", label: "🌙 Dark" },
@@ -739,12 +755,65 @@
             updated++;
           }
         }
+        state.lastFetchedAt = Date.now();
         save();
         render();
-        statusEl.textContent = updated ? `Updated ${updated} item(s) from ${records.length} records.` : "Connected, no matching items found.";
+        statusEl.textContent = updated ? `Updated ${updated} item(s) from ${records.length} records (auto-syncs every 12h).` : "Connected, no matching items found.";
       } catch {
         statusEl.textContent = "Fetch failed—check API key or network.";
       }
+    }
+
+    function maybeAutoFetchMarketPrices() {
+      if (!state.apiKey) return;
+      const elapsed = Date.now() - (state.lastFetchedAt || 0);
+      if (elapsed >= TWELVE_HOURS_MS) {
+        fetchMarketPrices();
+      } else {
+        const hrsLeft = Math.max(1, Math.round((TWELVE_HOURS_MS - elapsed) / 3600000));
+        const el = document.getElementById("apiStatus");
+        if (el) el.textContent = `Last synced recently · next auto-sync in ~${hrsLeft}h`;
+      }
+    }
+
+    function openEditDish(dishId) {
+      editingDishId = dishId;
+      const recipe = state.recipes.find(r => r.id === dishId);
+      if (!recipe) return;
+      document.getElementById("editDishTitle").textContent = `✏️ Edit ${recipe.name}`;
+      const overrides = recipe.overrides || {};
+      document.getElementById("editDishRows").innerHTML = state.ingredients.map(ing => {
+        const included = recipe.items.includes(ing.id);
+        const ov = overrides[ing.id] !== undefined ? overrides[ing.id] : "";
+        return `
+          <div style="display:grid; grid-template-columns:1fr 85px; gap:8px; align-items:center; background:var(--card-2); padding:8px 10px; border-radius:8px;">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.86rem;">
+              <input type="checkbox" class="edit-dish-cb" value="${ing.id}" ${included ? "checked" : ""} style="accent-color:var(--accent);" />
+              <span>${ing.name} <span style="color:var(--muted); font-size:0.75rem;">(₹${ing.price})</span></span>
+            </label>
+            <input type="number" min="0" class="edit-dish-ov" data-id="${ing.id}" value="${ov}" placeholder="₹${ing.price}"
+              style="padding:5px 7px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--text); text-align:right; font-size:0.84rem;" />
+          </div>
+        `;
+      }).join("");
+      openModal("editDishModal");
+    }
+
+    function saveDishEdits() {
+      const recipe = state.recipes.find(r => r.id === editingDishId);
+      if (!recipe) return;
+      const items = [...document.querySelectorAll(".edit-dish-cb:checked")].map(cb => cb.value);
+      const overrides = {};
+      document.querySelectorAll(".edit-dish-ov").forEach(inp => {
+        if (inp.value !== "") overrides[inp.dataset.id] = Math.max(0, Number(inp.value) || 0);
+      });
+      if (!items.length) { showToast("Pick at least 1 ingredient"); return; }
+      recipe.items = items;
+      recipe.overrides = overrides;
+      save();
+      closeModal("editDishModal");
+      renderRecipes();
+      showToast(`Updated ${recipe.name}`);
     }
 
     function addCustomDish() {
@@ -764,13 +833,15 @@
       let cost = 0;
       const chips = [];
       const bought = [];
+      const overrides = recipe.overrides || {};
       for (const id of recipe.items) {
         const ing = state.ingredients.find(i => i.id === id);
         if (!ing) continue;
-        chips.push({ label: ing.have ? `${ing.name.split(" (")[0]} ✓` : `${ing.name.split(" (")[0]} ₹${ing.price}`, owned: ing.have });
+        const unitPrice = overrides[id] !== undefined ? overrides[id] : ing.price;
+        chips.push({ label: ing.have ? `${ing.name.split(" (")[0]} ✓` : `${ing.name.split(" (")[0]} ₹${unitPrice}`, owned: ing.have });
         if (!ing.have) {
-          cost += ing.price;
-          bought.push(`${ing.name.split(" (")[0]} ₹${ing.price}`);
+          cost += unitPrice;
+          bought.push(`${ing.name.split(" (")[0]} ₹${unitPrice}`);
         }
       }
       return { cost, chips, bought };
@@ -879,7 +950,10 @@
             </div>
             <div class="recipe-foot">
               <div class="cost">₹${r.cost}</div>
-              <button class="btn" onclick="logMeal('${r.id}')">Log Meal</button>
+              <div style="display:flex; gap:6px;">
+                <button class="pill-btn" onclick="openEditDish('${r.id}')" title="Edit ingredients/prices">✏️ Edit</button>
+                <button class="btn" onclick="logMeal('${r.id}')">Log Meal</button>
+              </div>
             </div>
           </div>
         `;
@@ -927,6 +1001,8 @@
     });
 
     render();
+    maybeAutoFetchMarketPrices();
+    setInterval(maybeAutoFetchMarketPrices, 60 * 60 * 1000);
   </script>
 </body>
 </html>
