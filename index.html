@@ -19,21 +19,65 @@
       --amber: #f59e0b;
       --red: #ef4444;
       --radius: 16px;
+      --header-bg: rgba(11, 17, 32, 0.9);
+      --panel-bg: rgba(30, 41, 59, 0.85);
+      --body-bg: linear-gradient(160deg, #0b1120 0%, #111c33 55%, #0f172a 100%);
+      --chip-bg: rgba(15, 23, 42, 0.6);
+      --btn-text: #08101e;
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --card: #ffffff;
+      --card-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+      --header-bg: rgba(255, 255, 255, 0.9);
+      --panel-bg: #ffffff;
+      --body-bg: linear-gradient(160deg, #f8fafc 0%, #e0f2fe 55%, #f1f5f9 100%);
+      --chip-bg: #e2e8f0;
+      --btn-text: #ffffff;
+    }
+    [data-theme="semi"] {
+      --bg: #1c1917;
+      --surface: #26221f;
+      --card: #292524;
+      --card-2: #342f2c;
+      --border: #44403c;
+      --text: #fafaf9;
+      --muted: #a8a29e;
+      --accent: #fb923c;
+      --accent-2: #f59e0b;
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --header-bg: rgba(28, 25, 23, 0.92);
+      --panel-bg: rgba(41, 37, 36, 0.92);
+      --body-bg: linear-gradient(160deg, #1c1917 0%, #2c2118 55%, #1c1917 100%);
+      --chip-bg: rgba(28, 25, 23, 0.65);
+      --btn-text: #1c1917;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: linear-gradient(160deg, #0b1120 0%, #111c33 55%, #0f172a 100%);
+      background: var(--body-bg);
       color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
+      transition: background 0.25s ease, color 0.2s ease;
     }
     header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(11, 17, 32, 0.9);
+      background: var(--header-bg);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       padding: 12px 20px;
@@ -91,7 +135,7 @@
       border-radius: 10px;
       border: none;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #08101e;
+      color: var(--btn-text);
       font-weight: 700;
       cursor: pointer;
       font-size: 0.85rem;
@@ -135,7 +179,7 @@
     }
     .col-stack { display: flex; flex-direction: column; gap: 18px; }
     .panel {
-      background: rgba(30, 41, 59, 0.82);
+      background: var(--panel-bg);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px;
@@ -276,7 +320,7 @@
       font-size: 0.74rem;
       padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.6);
+      background: var(--chip-bg);
       border: 1px solid var(--border);
       color: var(--muted);
     }
@@ -364,6 +408,7 @@
         <button class="pill-btn" onclick="setBudget(180)">₹180</button>
         <button class="btn" onclick="openModal('dishModal')">+ New Dish</button>
         <button class="pill-btn" onclick="openModal('apiModal')">⚙️ API & Sync</button>
+        <button id="themeBtn" class="pill-btn" onclick="cycleTheme()">🌙 Dark</button>
       </div>
     </div>
   </header>
@@ -527,6 +572,7 @@
       budget: 150,
       filter: "all",
       cat: "All",
+      theme: "dark",
       apiKey: "",
       stateFilter: "Tamil Nadu",
       sheetUrl: "",
@@ -534,6 +580,28 @@
       recipes: structuredClone(DEFAULT_RECIPES),
       logs: []
     };
+
+    const THEMES = [
+      { id: "dark", label: "🌙 Dark" },
+      { id: "light", label: "☀️ Light" },
+      { id: "semi", label: "🌅 Warm" }
+    ];
+
+    function applyTheme() {
+      const t = state.theme || "dark";
+      document.documentElement.setAttribute("data-theme", t);
+      const info = THEMES.find(x => x.id === t) || THEMES[0];
+      const btn = document.getElementById("themeBtn");
+      if (btn) btn.textContent = info.label;
+    }
+
+    function cycleTheme() {
+      const idx = THEMES.findIndex(x => x.id === (state.theme || "dark"));
+      state.theme = THEMES[(idx + 1) % THEMES.length].id;
+      save();
+      applyTheme();
+      showToast(`Theme: ${THEMES.find(x => x.id === state.theme).label}`);
+    }
 
     function save() { localStorage.setItem("meal_budget_v2", JSON.stringify(state)); }
 
@@ -821,6 +889,7 @@
     }
 
     function render() {
+      applyTheme();
       document.getElementById("budgetInput").value = state.budget;
       document.getElementById("apiKeyInput").value = state.apiKey || "";
       document.getElementById("stateInput").value = state.stateFilter || "Tamil Nadu";
